@@ -30,7 +30,7 @@ Train images come from the team's starter set (`manifest.csv`); the remaining cl
 
 - **Test data:** our own photos from the gym (shared via Google Drive, not in this repo).
 - **Training data:** a starter set of openly licensed photos (Wikimedia Commons, Flickr, Roboflow Universe, DVIDS), documented in [`manifest.csv`](manifest.csv) with source, creator and license for each image, plus images scraped with [`crawler.py`](crawler.py).
-- Images are not stored in git. Put them locally under `data/train/<class>/` and `data/test/<class>/`.
+- Images are not stored in git. Put them locally under in our google folder.
 - Multiple views of the same machine must stay in the same split to avoid data leakage.
 
 ## Evaluation
