@@ -1,0 +1,196 @@
+{
+  "chest_press": {
+    "display_name": "Chest Press",
+    "muscles": ["chest", "front shoulders", "triceps"],
+    "search_queries": [
+      "seated chest press machine",
+      "chest press machine gym",
+      "hammer strength chest press",
+      "plate loaded chest press machine"
+    ],
+    "exercises": [
+      "Seated chest press",
+      "Single-arm chest press",
+      "Incline grip chest press"
+    ]
+  },
+  "shoulder_press": {
+    "display_name": "Shoulder Press",
+    "muscles": ["shoulders", "triceps", "upper chest"],
+    "search_queries": [
+      "shoulder press machine",
+      "seated shoulder press machine gym",
+      "hammer strength shoulder press",
+      "overhead press machine"
+    ],
+    "exercises": [
+      "Seated shoulder press",
+      "Single-arm shoulder press",
+      "Neutral-grip shoulder press"
+    ]
+  },
+  "lat_pulldown": {
+    "display_name": "Lat Pulldown",
+    "muscles": ["lats", "upper back", "biceps"],
+    "search_queries": [
+      "lat pulldown machine",
+      "lat pulldown station gym",
+      "freemotion lat pulldown",
+      "plate loaded lat pulldown"
+    ],
+    "exercises": [
+      "Wide-grip lat pulldown",
+      "Close-grip lat pulldown",
+      "Reverse-grip lat pulldown",
+      "Single-arm lat pulldown"
+    ]
+  },
+  "seated_row": {
+    "display_name": "Seated Row",
+    "muscles": ["mid back", "lats", "rear shoulders", "biceps"],
+    "search_queries": [
+      "seated row machine",
+      "seated cable row machine gym",
+      "plate loaded seated row",
+      "hammer strength seated row"
+    ],
+    "exercises": [
+      "Seated row (neutral grip)",
+      "Wide-grip seated row",
+      "Single-arm seated row"
+    ]
+  },
+  "leg_press": {
+    "display_name": "Leg Press",
+    "muscles": ["quads", "glutes", "hamstrings"],
+    "search_queries": [
+      "leg press machine gym",
+      "45 degree leg press",
+      "seated leg press machine",
+      "plate loaded leg press"
+    ],
+    "exercises": [
+      "Leg press",
+      "Wide-stance leg press",
+      "Single-leg leg press",
+      "Calf press on leg press"
+    ]
+  },
+  "leg_extension": {
+    "display_name": "Leg Extension",
+    "muscles": ["quads"],
+    "search_queries": [
+      "leg extension machine",
+      "leg extension machine gym",
+      "seated leg extension machine"
+    ],
+    "exercises": [
+      "Leg extension",
+      "Single-leg extension",
+      "Leg extension with pause at top"
+    ]
+  },
+  "seated_leg_curl": {
+    "display_name": "Seated Leg Curl",
+    "muscles": ["hamstrings"],
+    "search_queries": [
+      "seated leg curl machine",
+      "seated hamstring curl machine gym",
+      "leg curl machine"
+    ],
+    "exercises": [
+      "Seated leg curl",
+      "Single-leg seated curl",
+      "Seated leg curl with slow negatives"
+    ]
+  },
+  "hip_abductor_adductor": {
+    "display_name": "Hip Abductor / Adductor",
+    "muscles": ["outer hips / glutes (abductor)", "inner thighs (adductor)"],
+    "search_queries": [
+      "hip abductor adductor machine",
+      "hip abduction machine gym",
+      "inner outer thigh machine",
+      "hip adductor machine"
+    ],
+    "exercises": [
+      "Hip abduction",
+      "Hip adduction",
+      "Hip abduction leaning forward"
+    ]
+  },
+  "glute_hamstring": {
+    "display_name": "Glute / Hamstring Machine",
+    "muscles": ["glutes", "hamstrings"],
+    "search_queries": [
+      "freemotion glute hamstring machine",
+      "glute kickback machine",
+      "standing glute machine gym"
+    ],
+    "exercises": [
+      "Glute kickback",
+      "Standing hip extension",
+      "Single-leg hamstring curl"
+    ]
+  },
+  "grip_forearm": {
+    "display_name": "Grip / Forearm Machine",
+    "muscles": ["forearms", "grip"],
+    "search_queries": [
+      "hammer strength grip machine",
+      "forearm grip machine gym",
+      "plate loaded grip machine"
+    ],
+    "exercises": [
+      "Grip crush",
+      "Single-hand grip crush",
+      "Isometric grip hold"
+    ]
+  },
+  "vertical_climber": {
+    "display_name": "Vertical Climber",
+    "muscles": ["full body", "shoulders", "legs", "cardio"],
+    "search_queries": [
+      "CLMBR vertical climber",
+      "vertical climber machine gym",
+      "climbing machine cardio"
+    ],
+    "exercises": [
+      "Steady-state climbing",
+      "Climbing intervals",
+      "Short-stroke sprint climbs"
+    ]
+  },
+  "assisted_dip_chin": {
+    "display_name": "Assisted Dip / Chin-Up",
+    "muscles": ["lats", "biceps", "chest", "triceps"],
+    "search_queries": [
+      "assisted dip chin machine",
+      "hammer strength assist dip chin",
+      "gravitron machine",
+      "assisted pull up machine gym"
+    ],
+    "exercises": [
+      "Assisted pull-up (overhand)",
+      "Assisted chin-up (underhand)",
+      "Assisted neutral-grip pull-up",
+      "Assisted dip"
+    ]
+  },
+  "treadmill": {
+    "display_name": "Treadmill",
+    "muscles": ["legs", "cardio"],
+    "search_queries": [
+      "treadmill gym",
+      "technogym skillmill",
+      "curved non-motorized treadmill",
+      "commercial treadmill"
+    ],
+    "exercises": [
+      "Incline walk",
+      "Steady-state run",
+      "Sprint intervals",
+      "Sled push (curved treadmill)"
+    ]
+  }
+}
