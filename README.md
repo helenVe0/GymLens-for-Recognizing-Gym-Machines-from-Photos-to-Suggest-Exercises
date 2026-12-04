@@ -8,19 +8,19 @@ All classes, their search queries for scraping and their exercise suggestions ar
 
 | Class                   | Machine                            | Test images | Train images (starter set) |
 | ----------------------- | ---------------------------------- | ----------: | -------------------------: |
-| `assisted_dip_chin`     | Assisted Dip / Chin-Up             |        4 ⚠️ |                          0 |
+| `assisted_dip_chin`     | Assisted Dip / Chin-Up             |        4 ⚠️ |                         82 |
 | `chest_press`           | Chest Press                        |        5 ⚠️ |                         29 |
-| `glute_hamstring`       | Glute / Hamstring Machine          |          15 |                          0 |
-| `grip_forearm`          | Grip / Forearm Machine             |          15 |                          0 |
-| `hip_abductor_adductor` | Hip Abductor / Adductor            |        4 ⚠️ |                          0 |
+| `glute_hamstring`       | Glute / Hamstring Machine          |          15 |                         54 |
+| `grip_forearm`          | Grip / Forearm Machine             |          15 |                         25 |
+| `hip_abductor_adductor` | Hip Abductor / Adductor            |        4 ⚠️ |                         69 |
 | `lat_pulldown`          | Lat Pulldown                       |          16 |                         27 |
 | `leg_extension`         | Leg Extension                      |        5 ⚠️ |                         20 |
 | `leg_press`             | Leg Press                          |        3 ⚠️ |                         29 |
-| `seated_leg_curl`       | Seated Leg Curl                    |        4 ⚠️ |                          0 |
+| `seated_leg_curl`       | Seated Leg Curl                    |        4 ⚠️ |                         62 |
 | `seated_row`            | Seated Row                         |          19 |                         71 |
 | `shoulder_press`        | Shoulder Press                     |        3 ⚠️ |                         79 |
 | `treadmill`             | Treadmill (incl. curved treadmill) |          15 |                        107 |
-| `vertical_climber`      | Vertical Climber                   |          15 |                          0 |
+| `vertical_climber`      | Vertical Climber                   |          15 |                         49 |
 | **Total**               |                                    |     **123** |                    **212** |
 
 ⚠️ = fewer than 10 test images; results for these classes are not very reliable.
