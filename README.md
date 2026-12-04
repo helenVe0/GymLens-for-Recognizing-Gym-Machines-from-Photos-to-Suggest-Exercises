@@ -17,8 +17,8 @@ All classes, their search queries for scraping and their exercise suggestions ar
 | `leg_extension`         | Leg Extension                      |        5 ⚠️ |                         20 |
 | `leg_press`             | Leg Press                          |        3 ⚠️ |                         29 |
 | `seated_leg_curl`       | Seated Leg Curl                    |        4 ⚠️ |                          0 |
-| `seated_row`            | Seated Row                         |          19 |                          0 |
-| `shoulder_press`        | Shoulder Press                     |        3 ⚠️ |                          0 |
+| `seated_row`            | Seated Row                         |          19 |                         71 |
+| `shoulder_press`        | Shoulder Press                     |        3 ⚠️ |                         79 |
 | `treadmill`             | Treadmill (incl. curved treadmill) |          15 |                        107 |
 | `vertical_climber`      | Vertical Climber                   |          15 |                          0 |
 | **Total**               |                                    |     **123** |                    **212** |
