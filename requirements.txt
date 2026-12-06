@@ -1,0 +1,15 @@
+# GymLens Python dependencies (Python 3.10-3.12).
+# Use setup_env.sh: it installs torch/torchvision first from the right CUDA/CPU index,
+# then this file. The torch lines below only check that the installed version is new enough.
+
+torch>=2.7            # 2.7+ is the first release with Blackwell (RTX 50xx / RTX PRO 6000) support
+torchvision>=0.22
+open_clip_torch>=2.24 # CLIP for zero-shot, kNN and linear-regression baselines
+scikit-learn>=1.3     # kNN / linear regression, stratified group split, metrics
+numpy
+pillow>=10
+pillow-heif>=0.16     # reads iPhone .HEIC photos (most of the test set)
+imagehash>=4.3        # near-duplicate detection (dedup.py, prepare_data.py)
+icrawler>=0.6         # crawler.py
+tqdm
+joblib

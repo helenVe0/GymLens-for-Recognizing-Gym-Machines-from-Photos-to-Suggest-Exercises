@@ -33,6 +33,27 @@ Train images come from the team's starter set (`manifest.csv`); the remaining cl
 - Images are not stored in git. Put them locally under in our google folder.
 - Multiple views of the same machine must stay in the same split to avoid data leakage.
 
+## Setup
+
+```bash
+bash setup_env.sh            # creates .venv with Python 3.12 (uses uv if installed, else pip)
+source .venv/bin/activate
+```
+
+`setup_env.sh` installs PyTorch with CUDA 12.8 when an NVIDIA GPU is found (needed for Blackwell / RTX 50xx GPUs, driver ≥ 570), the default build on macOS (Apple GPU via MPS) and the CPU build otherwise, then everything in [`requirements.txt`](requirements.txt).
+
+## Training
+
+1. Download the **Training Data** and **Testing Data** folders from our Google Drive as zips and put them in `data/` (names starting with `Training Data` / `Testing Data`).
+2. `python prepare_data.py`: unzips into `data/train/` and `data/test/` and writes the split to `data/splits/train_val.csv`. About 20% of the images go to validation, stratified by class. Related views (`related_image_group` in the manifest) and near-duplicates stay on the same side. Exact duplicates and copies of test photos are dropped. Folders that are not in `classes.json` are skipped.
+3. `python train_baselines.py`: CLIP baselines.
+   - **Zero-shot CLIP** needs no training.
+   - **CLIP + kNN**: k is chosen on validation.
+   - **CLIP + linear regression**: ridge least squares on one-hot labels, with the penalty chosen on validation.
+4. `python train_resnet.py`: fine-tunes the ImageNet ResNet-50. The epoch with the best validation macro-F1 is saved to `runs/resnet50/best.pt`.
+
+Results and model files go to `runs/` (git-ignored). Validation is used only to choose settings and epochs; none of these steps touches the test set. Pick a GPU with e.g. `CUDA_VISIBLE_DEVICES=1 python train_resnet.py`.
+
 ## Evaluation
 
 Because the number of test images differs per class, we report **macro-F1** and **balanced accuracy** alongside plain accuracy, plus per-class metrics and a confusion matrix.
