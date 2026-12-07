@@ -1,7 +1,11 @@
 {
   "chest_press": {
     "display_name": "Chest Press",
-    "muscles": ["chest", "front shoulders", "triceps"],
+    "muscles": [
+      "chest",
+      "front shoulders",
+      "triceps"
+    ],
     "search_queries": [
       "seated chest press machine",
       "chest press machine gym",
@@ -12,11 +16,20 @@
       "Seated chest press",
       "Single-arm chest press",
       "Incline grip chest press"
+    ],
+    "phone_queries": [
+      "hammer strength select chest press",
+      "used hammer strength chest press machine",
+      "chest press machine gym floor"
     ]
   },
   "shoulder_press": {
     "display_name": "Shoulder Press",
-    "muscles": ["shoulders", "triceps", "upper chest"],
+    "muscles": [
+      "shoulders",
+      "triceps",
+      "upper chest"
+    ],
     "search_queries": [
       "shoulder press machine",
       "seated shoulder press machine gym",
@@ -27,11 +40,20 @@
       "Seated shoulder press",
       "Single-arm shoulder press",
       "Neutral-grip shoulder press"
+    ],
+    "phone_queries": [
+      "hammer strength select shoulder press",
+      "used hammer strength shoulder press machine",
+      "shoulder press machine gym floor"
     ]
   },
   "lat_pulldown": {
     "display_name": "Lat Pulldown",
-    "muscles": ["lats", "upper back", "biceps"],
+    "muscles": [
+      "lats",
+      "upper back",
+      "biceps"
+    ],
     "search_queries": [
       "lat pulldown machine",
       "lat pulldown station gym",
@@ -43,11 +65,21 @@
       "Close-grip lat pulldown",
       "Reverse-grip lat pulldown",
       "Single-arm lat pulldown"
+    ],
+    "phone_queries": [
+      "freemotion genesis lat pulldown",
+      "hammer strength select lat pulldown",
+      "used lat pulldown machine for sale"
     ]
   },
   "seated_row": {
     "display_name": "Seated Row",
-    "muscles": ["mid back", "lats", "rear shoulders", "biceps"],
+    "muscles": [
+      "mid back",
+      "lats",
+      "rear shoulders",
+      "biceps"
+    ],
     "search_queries": [
       "seated row machine",
       "seated cable row machine gym",
@@ -58,11 +90,20 @@
       "Seated row (neutral grip)",
       "Wide-grip seated row",
       "Single-arm seated row"
+    ],
+    "phone_queries": [
+      "hammer strength select seated row",
+      "used hammer strength seated row machine",
+      "used seated row machine for sale"
     ]
   },
   "leg_press": {
     "display_name": "Leg Press",
-    "muscles": ["quads", "glutes", "hamstrings"],
+    "muscles": [
+      "quads",
+      "glutes",
+      "hamstrings"
+    ],
     "search_queries": [
       "leg press machine gym",
       "45 degree leg press",
@@ -74,11 +115,18 @@
       "Wide-stance leg press",
       "Single-leg leg press",
       "Calf press on leg press"
+    ],
+    "phone_queries": [
+      "hammer strength select leg press",
+      "used seated leg press machine for sale",
+      "selectorized leg press machine gym"
     ]
   },
   "leg_extension": {
     "display_name": "Leg Extension",
-    "muscles": ["quads"],
+    "muscles": [
+      "quads"
+    ],
     "search_queries": [
       "leg extension machine",
       "leg extension machine gym",
@@ -88,11 +136,18 @@
       "Leg extension",
       "Single-leg extension",
       "Leg extension with pause at top"
+    ],
+    "phone_queries": [
+      "hammer strength select leg extension",
+      "used leg extension machine for sale",
+      "leg extension machine gym floor"
     ]
   },
   "seated_leg_curl": {
     "display_name": "Seated Leg Curl",
-    "muscles": ["hamstrings"],
+    "muscles": [
+      "hamstrings"
+    ],
     "search_queries": [
       "seated leg curl machine",
       "seated hamstring curl machine gym",
@@ -102,11 +157,19 @@
       "Seated leg curl",
       "Single-leg seated curl",
       "Seated leg curl with slow negatives"
+    ],
+    "phone_queries": [
+      "hammer strength select seated leg curl",
+      "used seated leg curl machine for sale",
+      "seated leg curl machine gym floor"
     ]
   },
   "hip_abductor_adductor": {
     "display_name": "Hip Abductor / Adductor",
-    "muscles": ["outer hips / glutes (abductor)", "inner thighs (adductor)"],
+    "muscles": [
+      "outer hips / glutes (abductor)",
+      "inner thighs (adductor)"
+    ],
     "search_queries": [
       "hip abductor adductor machine",
       "hip abduction machine gym",
@@ -117,11 +180,19 @@
       "Hip abduction",
       "Hip adduction",
       "Hip abduction leaning forward"
+    ],
+    "phone_queries": [
+      "hammer strength select hip abductor adductor",
+      "used hip abductor adductor machine for sale",
+      "hip adductor machine gym floor"
     ]
   },
   "glute_hamstring": {
     "display_name": "Glute / Hamstring Machine",
-    "muscles": ["glutes", "hamstrings"],
+    "muscles": [
+      "glutes",
+      "hamstrings"
+    ],
     "search_queries": [
       "freemotion glute hamstring machine",
       "glute kickback machine",
@@ -131,11 +202,19 @@
       "Glute kickback",
       "Standing hip extension",
       "Single-leg hamstring curl"
+    ],
+    "phone_queries": [
+      "freemotion glute machine gym",
+      "used freemotion glute machine",
+      "standing glute kickback machine gym floor"
     ]
   },
   "grip_forearm": {
     "display_name": "Grip / Forearm Machine",
-    "muscles": ["forearms", "grip"],
+    "muscles": [
+      "forearms",
+      "grip"
+    ],
     "search_queries": [
       "hammer strength grip machine",
       "forearm grip machine gym",
@@ -145,11 +224,21 @@
       "Grip crush",
       "Single-hand grip crush",
       "Isometric grip hold"
+    ],
+    "phone_queries": [
+      "hammer strength grip machine gym",
+      "used hammer strength grip machine",
+      "plate loaded grip machine gym floor"
     ]
   },
   "vertical_climber": {
     "display_name": "Vertical Climber",
-    "muscles": ["full body", "shoulders", "legs", "cardio"],
+    "muscles": [
+      "full body",
+      "shoulders",
+      "legs",
+      "cardio"
+    ],
     "search_queries": [
       "CLMBR vertical climber",
       "vertical climber machine gym",
@@ -159,11 +248,21 @@
       "Steady-state climbing",
       "Climbing intervals",
       "Short-stroke sprint climbs"
+    ],
+    "phone_queries": [
+      "CLMBR climber gym",
+      "CLMBR connected climber commercial gym",
+      "vertical climber machine gym floor"
     ]
   },
   "assisted_dip_chin": {
     "display_name": "Assisted Dip / Chin-Up",
-    "muscles": ["lats", "biceps", "chest", "triceps"],
+    "muscles": [
+      "lats",
+      "biceps",
+      "chest",
+      "triceps"
+    ],
     "search_queries": [
       "assisted dip chin machine",
       "hammer strength assist dip chin",
@@ -175,11 +274,19 @@
       "Assisted chin-up (underhand)",
       "Assisted neutral-grip pull-up",
       "Assisted dip"
+    ],
+    "phone_queries": [
+      "hammer strength select assist dip chin",
+      "used assisted dip chin machine for sale",
+      "assisted pull up machine gym floor"
     ]
   },
   "treadmill": {
     "display_name": "Treadmill",
-    "muscles": ["legs", "cardio"],
+    "muscles": [
+      "legs",
+      "cardio"
+    ],
     "search_queries": [
       "treadmill gym",
       "technogym skillmill",
@@ -191,6 +298,11 @@
       "Steady-state run",
       "Sprint intervals",
       "Sled push (curved treadmill)"
+    ],
+    "phone_queries": [
+      "technogym skillmill gym",
+      "used technogym skillmill",
+      "curved treadmill gym floor"
     ]
   }
 }
