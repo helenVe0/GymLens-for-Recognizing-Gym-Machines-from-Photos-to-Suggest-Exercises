@@ -6,7 +6,7 @@ GymLens is an image-classification project: take a photo of a gym machine, and t
 
 All classes, their search queries for scraping and their exercise suggestions are defined in [`classes.json`](classes.json). This file is the single source of truth: folder names in `data/` must match its keys exactly.
 
-| Class                   | Machine                            | Test images | Train images (web) | Train images (phone) |
+| Class                   | Machine                            | Test images | Train images (mixed) | Train images (in-gym) |
 | ----------------------- | ---------------------------------- | ----------: | -----------------: | -------------------: |
 | `assisted_dip_chin`     | Assisted Dip / Chin-Up             |        4 ⚠️ |                 82 |                   22 |
 | `chest_press`           | Chest Press                        |        5 ⚠️ |                 29 |                   21 |
@@ -24,9 +24,9 @@ All classes, their search queries for scraping and their exercise suggestions ar
 | **Total**               |                                    |     **123** |            **703** |              **238** |
 
 ⚠️ = fewer than 10 test images; results for these classes are not very reliable.
-❌ = fewer than 10 phone photos; these classes need our own photos from a third gym.
-**Web:** the team's starter set ([`manifests/gym_machine_photos.csv`](manifests/gym_machine_photos.csv)) plus Bing-scraped images, checked by hand.
-**Phone:** phone photos of empty machines in gyms and used-equipment listings, matching the style of the test photos ([`manifests/scraped_phone.csv`](manifests/scraped_phone.csv)).
+❌ = fewer than 10 in-gym photos; these classes need our own photos from a third gym.
+**Mixed:** the team's starter set ([`manifests/gym_machine_photos.csv`](manifests/gym_machine_photos.csv)) plus Bing-scraped images, checked by hand: product shots, renders, people exercising and some gym photos.
+**In-gym:** Bing-scraped phone photos of empty machines in gyms, warehouses and used-equipment listings, matching the style of the test photos ([`manifests/scraped_phone.csv`](manifests/scraped_phone.csv)).
 
 ## Data
 
