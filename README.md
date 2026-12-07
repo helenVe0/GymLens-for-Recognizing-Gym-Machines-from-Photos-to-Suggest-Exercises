@@ -6,30 +6,32 @@ GymLens is an image-classification project: take a photo of a gym machine, and t
 
 All classes, their search queries for scraping and their exercise suggestions are defined in [`classes.json`](classes.json). This file is the single source of truth: folder names in `data/` must match its keys exactly.
 
-| Class                   | Machine                            | Test images | Train images (starter set) |
-| ----------------------- | ---------------------------------- | ----------: | -------------------------: |
-| `assisted_dip_chin`     | Assisted Dip / Chin-Up             |        4 ⚠️ |                         82 |
-| `chest_press`           | Chest Press                        |        5 ⚠️ |                         29 |
-| `glute_hamstring`       | Glute / Hamstring Machine          |          15 |                         54 |
-| `grip_forearm`          | Grip / Forearm Machine             |          15 |                         25 |
-| `hip_abductor_adductor` | Hip Abductor / Adductor            |        4 ⚠️ |                         69 |
-| `lat_pulldown`          | Lat Pulldown                       |          16 |                         27 |
-| `leg_extension`         | Leg Extension                      |        5 ⚠️ |                         20 |
-| `leg_press`             | Leg Press                          |        3 ⚠️ |                         29 |
-| `seated_leg_curl`       | Seated Leg Curl                    |        4 ⚠️ |                         62 |
-| `seated_row`            | Seated Row                         |          19 |                         71 |
-| `shoulder_press`        | Shoulder Press                     |        3 ⚠️ |                         79 |
-| `treadmill`             | Treadmill (incl. curved treadmill) |          15 |                        107 |
-| `vertical_climber`      | Vertical Climber                   |          15 |                         49 |
-| **Total**               |                                    |     **123** |                    **212** |
+| Class                   | Machine                            | Test images | Train images (web) | Train images (phone) |
+| ----------------------- | ---------------------------------- | ----------: | -----------------: | -------------------: |
+| `assisted_dip_chin`     | Assisted Dip / Chin-Up             |        4 ⚠️ |                 82 |                   22 |
+| `chest_press`           | Chest Press                        |        5 ⚠️ |                 29 |                   21 |
+| `glute_hamstring`       | Glute / Hamstring Machine          |          15 |                 54 |                  7 ❌ |
+| `grip_forearm`          | Grip / Forearm Machine             |          15 |                 25 |                  3 ❌ |
+| `hip_abductor_adductor` | Hip Abductor / Adductor            |        4 ⚠️ |                 69 |                   11 |
+| `lat_pulldown`          | Lat Pulldown                       |          16 |                 27 |                   21 |
+| `leg_extension`         | Leg Extension                      |        5 ⚠️ |                 20 |                   21 |
+| `leg_press`             | Leg Press                          |        3 ⚠️ |                 29 |                   20 |
+| `seated_leg_curl`       | Seated Leg Curl                    |        4 ⚠️ |                 62 |                   25 |
+| `seated_row`            | Seated Row                         |          19 |                 71 |                   12 |
+| `shoulder_press`        | Shoulder Press                     |        3 ⚠️ |                 79 |                   27 |
+| `treadmill`             | Treadmill (incl. curved treadmill) |          15 |                107 |                   43 |
+| `vertical_climber`      | Vertical Climber                   |          15 |                 49 |                  5 ❌ |
+| **Total**               |                                    |     **123** |            **703** |              **238** |
 
 ⚠️ = fewer than 10 test images; results for these classes are not very reliable.
-Train images come from the team's starter set (`manifest.csv`); the remaining classes still need scraped images.
+❌ = fewer than 10 phone photos; these classes need our own photos from a third gym.
+**Web:** the team's starter set ([`manifests/gym_machine_photos.csv`](manifests/gym_machine_photos.csv)) plus Bing-scraped images, checked by hand.
+**Phone:** phone photos of empty machines in gyms and used-equipment listings, matching the style of the test photos ([`manifests/scraped_phone.csv`](manifests/scraped_phone.csv)).
 
 ## Data
 
 - **Test data:** our own photos from the gym (shared via Google Drive, not in this repo).
-- **Training data:** a starter set of openly licensed photos (Wikimedia Commons, Flickr, Roboflow Universe, DVIDS), documented in [`manifest.csv`](manifest.csv) with source, creator and license for each image, plus images scraped with [`crawler.py`](crawler.py).
+- **Training data:** a starter set of openly licensed photos (Wikimedia Commons, Flickr, Roboflow Universe, DVIDS), documented in [`manifests/gym_machine_photos.csv`](manifests/gym_machine_photos.csv) with source, creator and license for each image, plus images scraped with [`crawler.py`](crawler.py). The phone photos of empty machines (`scraped_phone/`) are documented in [`manifests/scraped_phone.csv`](manifests/scraped_phone.csv) with query and source URL for each image.
 - Images are not stored in git. Put them locally under in our google folder.
 - Multiple views of the same machine must stay in the same split to avoid data leakage.
 
