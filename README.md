@@ -69,3 +69,24 @@ python evaluate.py --models runs --split val   # check: train-split models on th
 ```
 
 Run it on the test set only once, after the models and settings are final: the test photos must not be used to choose anything. Every score comes with a 95% bootstrap interval, and each baseline is compared with ResNet-50 on the same resamples. The test set is small (3–19 photos per class), so a difference whose interval includes 0 is not a reliable difference. The test set was first used on 2026-12-07 (results kept in `runs/v1_20261206/eval/test/`). The phone photos were added after that, so the re-run with them (`python evaluate.py --out runs/eval/test_posthoc_20261208`) is post-hoc and must be reported as such. Results go to `runs/eval/test/` by default: `summary.csv`, `per_class_f1.csv`, `metrics.json`, and per model `per_class.csv`, `confusion.csv` and `predictions.csv`.
+
+### ResNet-50 two-view evaluation
+
+Center crop is the default. To evaluate the same checkpoint with two views, average the class probabilities from the center crop and an aspect-ratio-preserving full frame padded to the checkpoint's input size. This uses two forward passes per photo. CLIP keeps its usual preprocessing.
+
+```bash
+python evaluate.py --models runs --split val --resnet-views center-and-full
+# Recheck on the previously reviewed test photos after choosing a mode on validation
+python evaluate.py --resnet-views center-and-full
+```
+
+Two-view reports go to `runs/eval/<split>_resnet_two_view/` by default. The report records the ResNet-50 view mode in `metrics.json`.
+
+The comparison below uses the saved Dec 7 splits and checkpoints, run on CPU. The validation checkpoint was fit on 753 photos. The test checkpoint was fit on all 941 train and validation photos. The two-view method was selected on validation, and the test recheck is post-hoc.
+
+| Split | Photos | Center top-1 | Two-view top-1 | Center macro-F1 | Two-view macro-F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Validation | 188 | 82.4% (155) | 85.1% (160) | 0.775 | 0.806 |
+| Previously reviewed test | 123 | 78.0% (96) | 82.1% (101) | 0.716 | 0.762 |
+
+Center-crop CPU predictions differed from the prior CUDA runs on one photo in each split. On validation, the padded full frame alone scored 81.4%. Using the saved CLIP + ridge predictions to break close ResNet ties yielded no additional correct predictions over two-view averaging. In a frozen-backbone pilot on a 208-photo training subset, raising the minimum crop area from 35% to 70% raised validation top-1 from 77.7% to 78.2%. The original head scored 82.4%, so the training crop settings stay in place.

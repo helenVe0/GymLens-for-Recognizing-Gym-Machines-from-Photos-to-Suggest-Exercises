@@ -20,24 +20,29 @@ Output in runs/eval/<split>/:
   per_class_f1.csv   F1 of every class (rows) for every model (columns)
   metrics.json       everything above in one file
   <model>/per_class.csv, confusion.csv (rows = true, columns = predicted), predictions.csv
+
+--resnet-views center-and-full averages two ResNet-50 predictions per image
+and writes to runs/eval/<split>_resnet_two_view/ by default.
 """
 import argparse
 import csv
 import json
 import re
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 
 import joblib
 import numpy as np
 import open_clip
 import torch
+from PIL import Image, ImageOps
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 from torch.utils.data import DataLoader
-from torchvision import models
+from torchvision import models, transforms as T
 
-from common import (RUNS, SPLITS, ImageDataset, classification_metrics, format_metrics, load_classes,
-                    pick_device, read_split, save_json)
+from common import (IMAGENET_MEAN, IMAGENET_STD, RUNS, SPLITS, ImageDataset, classification_metrics,
+                    format_metrics, load_classes, pick_device, read_split, save_json)
 from train_baselines import image_features, knn_scores, linear_scores
 from train_resnet import build_transforms, predict
 
@@ -104,6 +109,16 @@ def clip_scores(found, rows, classes, device, args):
     return scores, y
 
 
+def full_frame_transform(img_size):
+    """Resize to fit the checkpoint's input and pad with the ImageNet RGB mean."""
+    fill = tuple(round(channel * 255) for channel in IMAGENET_MEAN)
+    return T.Compose([
+        partial(ImageOps.pad, size=(img_size, img_size), method=Image.Resampling.BILINEAR, color=fill),
+        T.ToTensor(),
+        T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    ])
+
+
 def resnet_scores(folder, rows, classes, device, args):
     ckpt = torch.load(folder / "model.pt", map_location="cpu", weights_only=True)
     if ckpt["classes"] != classes:
@@ -115,11 +130,17 @@ def resnet_scores(folder, rows, classes, device, args):
     memory_format = torch.channels_last if amp else torch.contiguous_format
     model.to(device, memory_format=memory_format)
     # the same preprocessing as validation during training (photo shrunk to cache size, resize, centre crop)
-    ds = ImageDataset(rows, classes, build_transforms(ckpt["img_size"])[1],
+    img_size = ckpt["img_size"]
+    ds = ImageDataset(rows, classes, build_transforms(img_size)[1],
                       cache_max_side=ckpt["args"].get("cache_max_side") or 1024)
-    logits, labels = predict(model, DataLoader(ds, batch_size=64, num_workers=args.workers), device, amp,
-                             memory_format)
-    return logits.softmax(1).numpy(), labels.numpy()
+    loader = DataLoader(ds, batch_size=64, num_workers=args.workers)
+    logits, labels = predict(model, loader, device, amp, memory_format)
+    probabilities = logits.softmax(1)
+    if args.resnet_views == "center-and-full":
+        ds.transform = full_frame_transform(img_size)
+        full_logits, _ = predict(model, loader, device, amp, memory_format)
+        probabilities = (probabilities + full_logits.softmax(1)) / 2
+    return probabilities.numpy(), labels.numpy()
 
 
 def macro_f1(y, pred, C):
@@ -157,7 +178,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models", default=str(RUNS / "final"), help="folder with the model folders")
     ap.add_argument("--split", default="test", choices=["test", "val"])
-    ap.add_argument("--out", help="output folder (default runs/eval/<split>)")
+    ap.add_argument("--out", help="output folder (default runs/eval/<split> or <split>_resnet_two_view)")
+    ap.add_argument("--resnet-views", choices=["center", "center-and-full"], default="center",
+                    help="ResNet-50 center crop or probability average of center crop and padded full frame")
     ap.add_argument("--bootstrap", type=int, default=2000, help="number of bootstrap resamples")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--batch-size", type=int, default=64)
@@ -170,7 +193,8 @@ def main():
     C = len(classes)
     rows = load_rows(args.split, classes)
     models_dir = Path(args.models)
-    out = Path(args.out or RUNS / "eval" / args.split)
+    output_name = f"{args.split}_resnet_two_view" if args.resnet_views == "center-and-full" else args.split
+    out = Path(args.out or RUNS / "eval" / output_name)
 
     found = {}
     for folder in sorted(p for p in models_dir.iterdir() if (p / "config.json").exists()):
@@ -191,6 +215,7 @@ def main():
 
     scores, y = clip_scores({k: v for k, v in found.items() if "clip_model" in v[0]}, rows, classes, device, args)
     if REFERENCE in found:
+        print(f"ResNet-50 views: {args.resnet_views}")
         scores[REFERENCE], y_resnet = resnet_scores(found[REFERENCE][1], rows, classes, device, args)
         assert y is None or np.array_equal(y, y_resnet)
         y = y_resnet
@@ -236,6 +261,7 @@ def main():
     write_csv(out / "summary.csv", summary)
     write_csv(out / "per_class_f1.csv", list(per_class_f1.values()))
     save_json({"split": args.split, "models_dir": str(models_dir), "photos": len(y), "classes": classes,
+               "resnet_views": args.resnet_views if REFERENCE in scores else None,
                "bootstrap": args.bootstrap, "seed": args.seed, "date": datetime.now().isoformat(timespec="seconds"), "models": report}, out / "metrics.json")
 
     print(f"\n{args.split} set, {len(y)} photos (95% bootstrap intervals in brackets)")
