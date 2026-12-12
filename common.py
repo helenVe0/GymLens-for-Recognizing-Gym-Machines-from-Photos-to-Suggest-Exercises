@@ -2,6 +2,7 @@
 import csv
 import json
 import random
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -50,23 +51,33 @@ def open_image(path, max_side=1024):
 
 
 class ImageDataset(Dataset):
-    """(transformed image, label index) for rows of a split file."""
+    """(transformed image, label index) for rows of a split file.
 
-    def __init__(self, rows, classes, transform):
+    cache_max_side: decode every photo once up front (shrunk to this size) and keep
+    it in memory, so each epoch only pays for augmentation, not for decoding.
+    """
+
+    def __init__(self, rows, classes, transform, cache_max_side=None):
         index = {c: i for i, c in enumerate(classes)}
         self.paths = [REPO / r["path"] for r in rows]
         self.labels = [index[r["label"]] for r in rows]
         self.transform = transform
+        self.cache = None
+        if cache_max_side:
+            with ThreadPoolExecutor(16) as ex:
+                self.cache = list(ex.map(lambda p: open_image(p, cache_max_side), self.paths))
 
     def __len__(self):
         return len(self.paths)
 
     def __getitem__(self, i):
-        return self.transform(open_image(self.paths[i])), self.labels[i]
+        im = self.cache[i] if self.cache is not None else open_image(self.paths[i])
+        return self.transform(im), self.labels[i]
 
 
 def read_split(classes, split_csv=SPLITS / "train_val.csv"):
-    """Return (train_rows, val_rows) from the split written by prepare_data.py."""
+    """Return (train_rows, val_rows) from a split file (prepare_data.py or a CV fold)."""
+    split_csv = Path(split_csv)
     if not split_csv.exists():
         raise SystemExit(f"{split_csv} not found: run `python prepare_data.py` first.")
     with open(split_csv, newline="") as f:
@@ -77,6 +88,30 @@ def read_split(classes, split_csv=SPLITS / "train_val.csv"):
                          "Re-run `python prepare_data.py`.")
     return ([r for r in rows if r["split"] == "train"],
             [r for r in rows if r["split"] == "val"])
+
+
+def cv_folds(rows, n_folds=5, seed=0):
+    """Group-aware, class-stratified K-fold split of rows -> [(train_rows, val_rows), ...].
+
+    Rows are sorted by path first, so every script gets the same folds.
+    """
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    rows = sorted(rows, key=lambda r: r["path"])
+    folds = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
+    split = folds.split(np.zeros(len(rows)), [r["label"] for r in rows], [r["group"] for r in rows])
+    return [([rows[i] for i in tr], [rows[i] for i in va]) for tr, va in split]
+
+
+def write_split(path, train_rows, val_rows):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["path", "label", "group", "split"])
+        w.writeheader()
+        for split, rows in (("train", train_rows), ("val", val_rows)):
+            w.writerows({"path": r["path"], "label": r["label"], "group": r["group"], "split": split}
+                        for r in rows)
 
 
 def pick_device(name="auto"):

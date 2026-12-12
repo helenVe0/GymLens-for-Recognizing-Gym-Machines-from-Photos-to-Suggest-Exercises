@@ -15,7 +15,9 @@
             practically plain least squares). --linear-kind logistic fits
             logistic regression instead.
 
-Each method writes what the later evaluation needs to runs/<method>_clip/
+This is the quick version: settings are picked on the single validation split.
+tune_baselines.py picks them by cross-validation (and also tries a larger CLIP)
+and writes the final models to runs/. This script writes to runs/untuned/<method>_clip/
 (zeroshot_clip, knn_clip, linear_regression_clip or logistic_regression_clip):
 config.json with settings and validation scores, plus the model weights.
 The test set is not used.
@@ -43,6 +45,7 @@ TEMPLATES = (
 KNN_KS = (1, 3, 5, 7, 9, 11, 15, 21)
 RIDGE_ALPHAS = (1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0)
 LOGISTIC_CS = (0.1, 1.0, 10.0, 100.0, 1000.0)
+OUT = RUNS / "untuned"  # tune_baselines.py writes the tuned, final models to runs/
 
 
 @torch.no_grad()
@@ -56,28 +59,34 @@ def image_features(model, preprocess, rows, classes, device, batch_size, workers
     return torch.cat(feats).numpy(), torch.cat(labels).numpy()
 
 
-def class_phrases(info):
+def class_prompts(info, prompt_set="ensemble"):
+    """simple: "a photo of a <name>." | names: 5 templates x name |
+    ensemble: 5 templates x (name + the class's search queries in classes.json)."""
     name = info["display_name"].lower()
     if "machine" not in name:
         name += " machine"
-    return [name] + list(info.get("search_queries", []))
+    if prompt_set == "simple":
+        return [f"a photo of a {name}."]
+    phrases = [name] if prompt_set == "names" else [name] + list(info.get("search_queries", []))
+    return [t.format(p) for p in phrases for t in TEMPLATES]
 
 
 @torch.no_grad()
-def text_classifier(model, tokenizer, classes, device):
+def text_classifier(model, tokenizer, classes, device, prompt_set="ensemble"):
     """One unit-length text embedding per class (average over all its prompts)."""
     info = load_class_info()
     weights, prompts = [], {}
     for c in classes:
-        texts = [t.format(p) for p in class_phrases(info[c]) for t in TEMPLATES]
+        texts = class_prompts(info[c], prompt_set)
         emb = model.encode_text(tokenizer(texts).to(device), normalize=True).float().mean(0)
         weights.append(emb / emb.norm())
         prompts[c] = texts
     return torch.stack(weights).cpu().numpy(), prompts
 
 
-def knn_scores(train_x, train_y, query_x, k, num_classes):
-    """Similarity-weighted votes of the k nearest training photos (cosine similarity).
+def knn_scores(train_x, train_y, query_x, k, num_classes, vote="similarity"):
+    """Votes of the k nearest training photos (cosine similarity), each vote
+    weighted by its similarity (vote="similarity") or counted once ("uniform").
 
     A tiny bonus for each class's single most similar photo breaks ties and ranks
     the classes outside the k neighbours, so top-3 accuracy is meaningful.
@@ -86,7 +95,8 @@ def knn_scores(train_x, train_y, query_x, k, num_classes):
     top = np.argsort(-sims, axis=1)[:, :k]
     rows = np.arange(len(query_x))[:, None]
     votes = np.zeros((len(query_x), num_classes))
-    np.add.at(votes, (np.broadcast_to(rows, top.shape), train_y[top]), sims[rows, top])
+    weights = sims[rows, top] if vote == "similarity" else np.ones(top.shape)
+    np.add.at(votes, (np.broadcast_to(rows, top.shape), train_y[top]), weights)
     nearest = np.full((len(query_x), num_classes), -1.0)
     for c in np.unique(train_y):
         nearest[:, c] = sims[:, train_y == c].max(1)
@@ -146,11 +156,11 @@ def main():
     if "zeroshot" in args.methods:
         weights, prompts = text_classifier(model, open_clip.get_tokenizer(args.clip_model), classes, device)
         m = classification_metrics(yva, xva @ weights.T, C)
-        out = RUNS / "zeroshot_clip"
+        out = OUT / "zeroshot_clip"
         out.mkdir(parents=True, exist_ok=True)
         np.save(out / "text_weights.npy", weights)
         save_json({"method": "zeroshot_clip", **clip_cfg, "classes": classes,
-                   "logit_scale": float(model.logit_scale.exp()), "prompts": prompts,
+                   "logit_scale": float(model.logit_scale.detach().exp()), "prompts": prompts,
                    "val_metrics": m}, out / "config.json")
         print(f"zero-shot CLIP: {format_metrics(m)}")
         summary["zero-shot CLIP"] = m
@@ -160,7 +170,7 @@ def main():
         results = [(k, classification_metrics(yva, knn_scores(xtr, ytr, xva, k, C), C))
                    for k in KNN_KS if k <= len(ytr)]
         k, m = report("CLIP + kNN", results, "k")
-        out = RUNS / "knn_clip"
+        out = OUT / "knn_clip"
         out.mkdir(parents=True, exist_ok=True)
         np.savez(out / "train_features.npz", features=xtr, labels=ytr)
         save_json({"method": "knn_clip", **clip_cfg, "classes": classes, "k": int(k),
@@ -169,32 +179,32 @@ def main():
         summary[f"CLIP + kNN (k={k})"] = m
 
     if "linear" in args.methods:
+        label = "linear regression" if args.linear_kind == "ridge" else "logistic regression"
+        print(f"CLIP + {label}:")
         if args.linear_kind == "ridge":
-            print("CLIP + linear regression:")
             grid, key = RIDGE_ALPHAS, "alpha"
             make = lambda a: RidgeClassifier(alpha=a, class_weight="balanced")
         else:
-            print("CLIP + logistic regression:")
             grid, key = LOGISTIC_CS, "C"
             make = lambda c: LogisticRegression(C=c, max_iter=5000, class_weight="balanced")
         fitted, results = {}, []
         for v in grid:
             fitted[v] = make(v).fit(xtr, ytr)
             results.append((v, classification_metrics(yva, linear_scores(fitted[v], xva, C), C)))
-        v, m = report(f"CLIP + {args.linear_kind}", results, key)
-        name = "linear_regression_clip" if args.linear_kind == "ridge" else "logistic_regression_clip"
-        out = RUNS / name
+        v, m = report(f"CLIP + {label}", results, key)
+        name = label.replace(" ", "_") + "_clip"
+        out = OUT / name
         out.mkdir(parents=True, exist_ok=True)
         joblib.dump(fitted[v], out / "model.joblib")
         save_json({"method": name, "kind": args.linear_kind, **clip_cfg, "classes": classes,
                    key: v, "class_weight": "balanced", "val_metrics": m,
                    "val_search": {str(g): r for g, r in results}}, out / "config.json")
-        summary[f"CLIP + {args.linear_kind} ({key}={v:g})"] = m
+        summary[f"CLIP + {label} ({key}={v:g})"] = m
 
     print("\nValidation summary")
     for name, m in summary.items():
-        print(f"  {name:32s} {format_metrics(m)}")
-    print(f"Saved to {RUNS}/")
+        print(f"  {name:38s} {format_metrics(m)}")
+    print(f"Saved to {OUT}/")
 
 
 if __name__ == "__main__":
